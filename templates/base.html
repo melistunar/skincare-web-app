@@ -17,6 +17,10 @@
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
+                    <a class="nav-link {% if request.blueprint == 'ingredients' %}active{% endif %}"
+                       href="{{ url_for('ingredients.list_ingredients') }}">Ingredients</a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link {% if request.blueprint == 'products' %}active{% endif %}"
                        href="{{ url_for('products.list_products') }}">Products</a>
                 </li>
