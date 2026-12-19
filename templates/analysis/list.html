@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Skin Analysis{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0">Skin Analysis</h1>
+        <div class="text-muted">Personal product recommendations based on skin type, concerns and budget</div>
+    </div>
+    <a href="{{ url_for('analysis.add_analysis') }}" class="btn btn-primary">+ New Analysis</a>
+</div>
+
+<form method="get" action="{{ url_for('analysis.list_analyses') }}" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <input type="text" name="search" class="form-control" placeholder="Search by name..." value="{{ search }}">
+    </div>
+    <div class="col-md-3">
+        <select name="skin_type" class="form-select">
+            <option value="">All Skin Types</option>
+            {% for s in skin_types %}
+            <option value="{{ s.type_name }}" {% if selected_skin_type == s.type_name %}selected{% endif %}>{{ s.type_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="concern" class="form-select">
+            <option value="">All Concerns</option>
+            {% for c in concerns %}
+            <option value="{{ c.concern_name }}" {% if selected_concern == c.concern_name %}selected{% endif %}>{{ c.concern_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+        <a href="{{ url_for('analysis.list_analyses') }}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+</form>
+
+{% if analyses %}
+<div class="row g-4">
+    {% for a in analyses %}
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h2 class="h5 mb-1">{{ a.user_name }}</h2>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ a.skin_type.name }}</span>
+                        {% if a.sensitive %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Sensitive</span>
+                        {% endif %}
+                        <span class="badge bg-light text-dark border">Budget: {{ "%.0f"|format(a.budget) }} TL</span>
+                    </div>
+                    <div class="small text-muted text-end">
+                        {{ a.created_at.strftime("%d.%m.%Y %H:%M") if a.created_at else "" }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    {% for c in a.concerns %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle me-1">{{ c.name }}</span>
+                    {% endfor %}
+                </div>
+
+                {% if a.note %}
+                <p class="small fst-italic text-muted mb-3">"{{ a.note }}"</p>
+                {% endif %}
+
+                <h3 class="h6">Recommended Products</h3>
+                {% if a.recommendations %}
+                <ol class="list-group list-group-numbered mb-3">
+                    {% for r in a.recommendations %}
+                    <li class="list-group-item d-flex justify-content-between align-items-start">
+                        <div class="ms-2 me-auto">
+                            <div class="fw-semibold">{{ r.name }}</div>
+                            <div class="small text-muted">{{ r.brand }}</div>
+                        </div>
+                        <div class="text-end">
+                            <div>{{ "%.2f"|format(r.price) }} TL</div>
+                            <span class="badge rounded-pill bg-primary">score {{ r.score }}</span>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% else %}
+                <div class="alert alert-secondary small py-2">No products matched these concerns within the budget.</div>
+                {% endif %}
+
+                {% if a.conflict_warnings %}
+                <div class="alert alert-warning small py-2 mb-3">
+                    <strong>Do not use together:</strong>
+                    <ul class="mb-0 ps-3">
+                        {% for w in a.conflict_warnings %}
+                        <li>{{ w }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{{ url_for('analysis.edit_analysis', analysis_id=a._id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                    <button type="button" class="btn btn-sm btn-outline-danger"
+                            data-bs-toggle="modal" data-bs-target="#deleteModal{{ a._id }}">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteModal{{ a._id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Delete Analysis</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete the analysis for <strong>{{ a.user_name }}</strong>?
+                    This action cannot be undone.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <form method="post" action="{{ url_for('analysis.delete_analysis', analysis_id=a._id) }}">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">No analyses found.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{% if analysis_id %}Edit{% else %}New{% endif %} Skin Analysis{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h1 class="h5 mb-0">{% if analysis_id %}Edit Skin Analysis{% else %}New Skin Analysis{% endif %}</h1>
+                <div class="small text-muted">Tell us about your skin and we will suggest products from our database.</div>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label">Your Name *</label>
+                        <input type="text" name="user_name" class="form-control" maxlength="50"
+                               value="{{ form_data.user_name if form_data else '' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Skin Type *</label>
+                        <select name="skin_type_id" class="form-select">
+                            <option value="">Select your skin type...</option>
+                            {% for s in skin_types %}
+                            <option value="{{ s.skin_type_id }}"
+                                    {% if form_data and form_data.skin_type_id == s.skin_type_id|string %}selected{% endif %}>
+                                {{ s.type_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Skin Concerns * <span class="text-muted small">(select at least one)</span></label>
+                        <div class="row">
+                            {% for c in concerns %}
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="concern_ids"
+                                           value="{{ c.concern_id }}" id="concern{{ c.concern_id }}"
+                                           {% if form_data and c.concern_id|string in form_data.concern_ids %}checked{% endif %}>
+                                    <label class="form-check-label" for="concern{{ c.concern_id }}">{{ c.concern_name }}</label>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="col-12 text-muted small">No skin concerns in the database yet.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Budget (TL) *</label>
+                            <input type="number" name="budget" class="form-control" min="1" step="0.01"
+                                   value="{{ form_data.budget if form_data else '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3 d-flex align-items-end">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="sensitive" id="sensitive"
+                                       {% if form_data and form_data.sensitive %}checked{% endif %}>
+                                <label class="form-check-label" for="sensitive">I have sensitive skin</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Note</label>
+                        <textarea name="note" class="form-control" rows="2" maxlength="300"
+                                  placeholder="e.g., My skin gets oilier in summer">{{ form_data.note if form_data else '' }}</textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('analysis.list_analyses') }}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            {% if analysis_id %}Save &amp; Recalculate{% else %}Analyze My Skin{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
