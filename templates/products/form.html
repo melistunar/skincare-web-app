@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit product' if product_id else 'Add product' }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('products.list_products') }}" class="text-decoration-none d-inline-block mb-3">&larr; Back to Products</a>
+<div class="mb-4">
+  <h1 class="h3 mb-1">{{ 'Edit product' if product_id else 'Add product' }}</h1>
+</div>
+<form method="post" class="card shadow-sm p-3 p-lg-4" action="{{ url_for('products.edit_product', product_id=product_id) if product_id else url_for('products.add_product') }}">
+  <input type="hidden" name="csrf_token" value="{{ products_csrf_token() }}">
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <label class="form-label" for="name">Product name *</label>
+      <input required maxlength="150" class="form-control" name="name" id="name" value="{{ data.name or '' }}">
+    </div>
+    <div class="col-lg-5">
+      <label class="form-label" for="brand_id">Brand *</label>
+      <select class="form-select" required id="brand_id" name="brand_id">
+        <option value="">Select brand</option>
+        {% for brand in brands %}
+        <option value="{{ brand.brand_id }}" {% if data.brand_id|string == brand.brand_id|string %}selected{% endif %}>{{ brand.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="category">Category</label>
+      <input list="category-options" maxlength="50" class="form-control" id="category" name="category" value="{{ data.category or '' }}">
+      <datalist id="category-options">{% for category in categories %}<option value="{{ category }}">{% endfor %}</datalist>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="price">Price *</label>
+      <input required type="number" min="0" max="99999999.99" step="0.01" class="form-control" id="price" name="price" value="{{ data.price if data.price is defined and data.price is not none else '' }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="size_ml">Size (ml) *</label>
+      <input required type="number" min="1" max="2147483647" step="1" class="form-control" id="size_ml" name="size_ml" value="{{ data.size_ml if data.size_ml is defined and data.size_ml is not none else '' }}">
+    </div>
+    <div class="col-lg-6">
+      <label class="form-label" for="description">Description</label>
+      <textarea class="form-control" rows="7" id="description" name="description">{{ data.description or '' }}</textarea>
+    </div>
+    <div class="col-lg-6">
+      <label class="form-label" for="ingredient_ids">Ingredients *</label>
+      <select multiple required class="form-select" name="ingredient_ids" id="ingredient_ids" size="7" aria-describedby="ingredient-help">
+        {% for ingredient in ingredients %}
+        <option value="{{ ingredient.ingredient_id }}" {% if ingredient.ingredient_id|string in data.ingredient_ids %}selected{% endif %}>{{ ingredient.name }}</option>
+        {% endfor %}
+      </select>
+      <div class="form-text" id="ingredient-help">Select at least one. Hold Ctrl (Windows) or Command (Mac) to select multiple items. Existing ingredient order is retained.</div>
+    </div>
+  </div>
+  <div class="d-flex gap-2 justify-content-end mt-4">
+    <a class="btn btn-outline-secondary" href="{{ url_for('products.list_products') }}">Cancel</a>
+    <button class="btn btn-primary" type="submit">{{ 'Save changes' if product_id else 'Add product' }}</button>
+  </div>
+</form>
+{% endblock %}
