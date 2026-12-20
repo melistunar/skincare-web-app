@@ -110,3 +110,19 @@ You need Python 3, MySQL 8 and MongoDB running on your computer.
 - **Dença Anna Kuyumcu:** MySQL sample data (`seed_mysql.sql`), Products page
 - **Buse Köksal:** MongoDB design and `seed_mongo.py`, Skin Analysis page (recommendations and conflict
   warnings), `schema.sql`, README
+
+## Testing and Verification
+
+We tested the CRUD operations, search and filtering, input validation
+and database connections through the web application.
+
+Test screenshots and explanations are available below:
+
+- [Ingredients & Compatibility](docs/testing/ingredients.pdf)
+- [Products](docs/testing/products.pdf)
+- [Routines](docs/testing/routines.pdf)
+- [Skin Analysis and MongoDB](docs/testing/skin_analysis.pdf)
+
+Dença also tested the Routines page and fixed issues with the routine
+step dialogs and morning/evening labels.
+
