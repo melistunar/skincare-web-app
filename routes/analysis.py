@@ -34,8 +34,17 @@ def get_form_options(cursor):
     return skin_types, concerns
 
 
-def get_recommendations(cursor, concern_ids, budget):
+def get_recommendations(cursor, concern_ids, budget, sensitive=False):
     placeholders = ", ".join(["%s"] * len(concern_ids))
+    sensitive_filter = ""
+    if sensitive:
+        sensitive_filter = """
+          AND p.product_id NOT IN (
+              SELECT pi2.product_id
+              FROM ProductIngredient pi2
+              JOIN Ingredient i2 ON pi2.ingredient_id = i2.ingredient_id
+              WHERE i2.potency_level = 'High'
+          )"""
     query = f"""
         SELECT p.product_id, p.name, p.price, b.name AS brand_name, COUNT(*) AS score
         FROM Product p
@@ -43,7 +52,7 @@ def get_recommendations(cursor, concern_ids, budget):
         JOIN ProductIngredient pi ON p.product_id = pi.product_id
         JOIN IngredientConcern ic ON pi.ingredient_id = ic.ingredient_id
         WHERE ic.concern_id IN ({placeholders})
-          AND p.price <= %s
+          AND p.price <= %s{sensitive_filter}
         GROUP BY p.product_id, p.name, p.price, b.name
         ORDER BY score DESC, p.price ASC
         LIMIT {MAX_RECOMMENDATIONS}
@@ -146,7 +155,7 @@ def read_form(form, skin_types, concerns):
 
 def build_document(cursor, data):
     concern_ids = [c["id"] for c in data["concerns"]]
-    recommendations = get_recommendations(cursor, concern_ids, data["budget"])
+    recommendations = get_recommendations(cursor, concern_ids, data["budget"], data["sensitive"])
     product_ids = [r["product_id"] for r in recommendations]
     warnings = get_conflict_warnings(cursor, product_ids)
 

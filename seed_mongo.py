@@ -17,7 +17,7 @@ SAMPLE_USERS = [
     ("Kerem", ""),
 ]
 
-BUDGETS = [200, 350, 500, 750, 1000, 1500]
+BUDGETS = [20, 30, 45, 60, 80, 100]
 
 
 def main():
