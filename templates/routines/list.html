@@ -75,7 +75,7 @@
             {% for s in r.steps %}
             <tr>
                 <td>
-                    {% if s.time_of_day == 'Morning' %}
+                    {% if s.time_of_day|lower == 'morning' %}
                     <span class="badge badge-morning">Morning</span>
                     {% else %}
                     <span class="badge badge-evening">Evening</span>
@@ -96,63 +96,6 @@
                 </td>
             </tr>
 
-            <div class="modal fade" id="editStepModal{{ s.step_id }}" tabindex="-1">
-                <div class="modal-dialog">
-                    <form method="POST" action="{{ url_for('routines.edit_step', step_id=s.step_id) }}" class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Edit Step</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="mb-3">
-                                <label class="form-label">Time of Day</label>
-                                <select name="time_of_day" class="form-select" required>
-                                    <option value="Morning" {% if s.time_of_day == 'Morning' %}selected{% endif %}>Morning</option>
-                                    <option value="Evening" {% if s.time_of_day == 'Evening' %}selected{% endif %}>Evening</option>
-                                </select>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Step Order</label>
-                                <input type="number" name="step_order" class="form-control" min="1"
-                                       value="{{ s.step_order }}" required>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Product</label>
-                                <select name="product_id" class="form-select" required>
-                                    {% for p in products %}
-                                    <option value="{{ p.product_id }}"
-                                            {% if p.product_id == s.product_id %}selected{% endif %}>
-                                        {{ p.name }} ({{ p.category or 'N/A' }})
-                                    </option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-primary">Save Changes</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <div class="modal fade" id="deleteStepModal{{ s.step_id }}" tabindex="-1">
-                <div class="modal-dialog">
-                    <form method="POST" action="{{ url_for('routines.delete_step', step_id=s.step_id) }}" class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Delete Step</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                        </div>
-                        <div class="modal-body">
-                            Are you sure you want to delete step <strong>#{{ s.step_order }} ({{ s.product_name }})</strong>?
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-danger">Delete</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
             {% endfor %}
             </tbody>
         </table>
@@ -161,6 +104,66 @@
         {% endif %}
     </div>
 </div>
+
+{% for s in r.steps %}
+<div class="modal fade" id="editStepModal{{ s.step_id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ url_for('routines.edit_step', step_id=s.step_id) }}" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Step</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Time of Day</label>
+                    <select name="time_of_day" class="form-select" required>
+                        <option value="Morning" {% if s.time_of_day|lower == 'morning' %}selected{% endif %}>Morning</option>
+                        <option value="Evening" {% if s.time_of_day|lower == 'evening' %}selected{% endif %}>Evening</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Step Order</label>
+                    <input type="number" name="step_order" class="form-control" min="1"
+                           value="{{ s.step_order }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Product</label>
+                    <select name="product_id" class="form-select" required>
+                        {% for p in products %}
+                        <option value="{{ p.product_id }}"
+                                {% if p.product_id == s.product_id %}selected{% endif %}>
+                            {{ p.name }} ({{ p.category or 'N/A' }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteStepModal{{ s.step_id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ url_for('routines.delete_step', step_id=s.step_id) }}" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Step</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete step <strong>#{{ s.step_order }} ({{ s.product_name }})</strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
 
 <div class="modal fade" id="addStepModal{{ r.routine_id }}" tabindex="-1">
     <div class="modal-dialog">
